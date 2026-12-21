@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEMO_COOKIE, isValidDemoSid } from '../backend/lib/demo/session';
-import { sessionExpired } from '../backend/lib/auth/session-age';
+import { AUTH_COOKIE_OPTIONS, sessionExpired } from '../backend/lib/auth/session-age';
 
 /**
  * Gate everything except the public marketing/auth surface behind a Supabase
@@ -24,6 +24,7 @@ export default async function middleware(req: NextRequest) {
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (url && anonKey) {
     const supabase = createServerClient(url, anonKey, {
+      cookieOptions: AUTH_COOKIE_OPTIONS,
       cookies: {
         getAll: () => req.cookies.getAll(),
         setAll: (list, headers) => {
@@ -63,6 +64,6 @@ export const config = {
     // static assets, and the favicon + link
     // preview image, which unfurlers and signed-out tabs must be able to fetch,
     // the landing page's demo video, the PostHog proxy (signed-out pages send events too), and the email mark, which inboxes fetch with no session
-    '/((?!$|privacy|terms|cookies|refunds|demo|login|signup|onboarding|auth/confirm|api/auth|api/ingest|api/v1|api/health|api/watchlist|api/cron|api/onboarding|api/contact|api/billing/webhook|_next/static|_next/image|favicon.ico|icon.svg|opengraph-image|email-mark.png|robots.txt|originid.global.js|rate-radar-demo.mp4|ingest).*)',
+    '/((?!$|privacy|terms|cookies|refunds|demo|login|signup|onboarding|auth/confirm|api/auth|api/ingest|api/v1|api/health|api/watchlist|api/cron|api/onboarding|api/contact|api/billing/webhook|_next/static|_next/image|favicon.ico|icon.svg|opengraph-image|email-mark.png|robots.txt|rate-radar-demo.mp4|ingest).*)',
   ],
 };

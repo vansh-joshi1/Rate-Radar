@@ -17,7 +17,7 @@ const Body = z.object({
 });
 
 const DEMO_REPLY =
-  "Sorry, Bellhop can't be fully used in the demo. On the Growth plan it answers questions about your own hotel: why tonight's rate moved, what's on in town, and what your guests are asking about.";
+  "Hi, I'm Bellhop! I'm off duty in the demo. Subscribe to the Growth plan and I'll be ready for work: why tonight's rate moved, what's on in town, and anything else about your hotel.";
 const UNAVAILABLE = 'Bellhop is unavailable right now. The recommendations on the dashboard are unaffected.';
 
 /** Every question spends model quota, so it is a POST behind the lowest role, not an open endpoint. */
@@ -37,6 +37,11 @@ export async function POST(req: Request) {
 
   const store = await requestStore();
   const property = await requestProperty();
+
+  // Each question is a grounded model call on one shared key: cap it per hotel.
+  if ((await store.incr(`bellhop:${property.id}:${Math.floor(Date.now() / 3_600_000)}`, 3700)) > 60) {
+    return NextResponse.json({ error: 'Bellhop has answered a lot this hour. Try again shortly.' }, { status: 429 });
+  }
 
   const dates = ((await store.get<string[]>('history:dates')) ?? []).slice(0, 30);
   const [snapshot, actuals, bookings, history] = await Promise.all([

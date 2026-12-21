@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
   const to = ownerEmail();
   if (!to || !process.env.RESEND_API_KEY) {
-    console.warn('[contact] OWNER_EMAIL or RESEND_API_KEY unset — inquiry not sent', parsed.data);
+    console.warn('[contact] OWNER_EMAIL or RESEND_API_KEY unset — inquiry not sent');
     return NextResponse.json({ error: 'unavailable' }, { status: 503 });
   }
   // Reply-To is the visitor, so answering the inquiry is one click.
