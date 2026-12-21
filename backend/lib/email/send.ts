@@ -1,5 +1,8 @@
 import type { EmailMessage } from './messages';
 
+/** Rate Radar's public contact address. Not OWNER_EMAIL: that is a person's sign-in. */
+export const SITE_EMAIL = 'rateradarjs@gmail.com';
+
 /** One Resend call for every sender. Callers decide what a missing RESEND_API_KEY means. */
 export async function sendEmail(msg: EmailMessage & { to: string | string[]; reply_to?: string }): Promise<void> {
   const res = await fetch('https://api.resend.com/emails', {

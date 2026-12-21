@@ -170,7 +170,7 @@ export function compsTrimmedEmail(opts: { hotelName: string; removed: string[]; 
   return { subject, html, text };
 }
 
-/** Sent to OWNER_EMAIL when someone asks about Enterprise from the pricing section. */
+/** Sent to SITE_EMAIL when someone asks about Enterprise from the pricing section. */
 export function salesInquiryEmail(opts: { name: string; email: string; phone: string; properties: number; details: string }): EmailMessage {
   const subject = `Enterprise inquiry: ${opts.name}, ${opts.properties} properties`;
   const heading = 'New Enterprise inquiry';
