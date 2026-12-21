@@ -4,7 +4,7 @@
 events, weather and holidays, then recommends a nightly rate — with the arithmetic
 attached, including the signals it decided *not* to act on.
 
-### ▶ [Try the live demo](https://rate-radar-six.vercel.app/demo) — no sign-up, every control live
+### ▶ [Try the live demo](https://www.rateradarjs.com/demo) — no sign-up, every control live
 
 The demo opens a private sandbox of an invented hotel in an invented town. Edit the
 baselines, add competitors, record rates: the numbers really recompute, through the
@@ -16,7 +16,7 @@ clear themselves after a day.
 ## What this actually is
 
 A working system, not a portfolio exercise. It runs twice a day for a real
-hotel — the [Red Roof Inn Franklin, TN](https://rate-radar-six.vercel.app) — pulling
+hotel — the [Red Roof Inn Franklin, TN](https://www.rateradarjs.com) — pulling
 from six public data sources and emailing the owner when something merits attention.
 The architecture is multi-tenant (property registry, scoped storage keys, per-property
 API keys) because a second hotel was always the point, but exactly one property is
