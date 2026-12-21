@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { RadarIcon } from './RadarMark';
 import { focusRing, textLink } from './landing/Machined';
+import { SITE_EMAIL } from '../../backend/lib/email/send';
 
 /*
  * The shell the four legal pages share (/privacy, /terms, /cookies, /refunds),
@@ -17,15 +18,12 @@ export const LEGAL_PAGES = [
 ] as const;
 
 
-/** Where privacy and billing questions go: the Rate Radar owner (OWNER_EMAIL). */
+/** Where privacy and billing questions go. */
 export function ContactEmail() {
-  const email = process.env.OWNER_EMAIL;
-  return email ? (
-    <a href={`mailto:${email}`} className={textLink}>
-      {email}
+  return (
+    <a href={`mailto:${SITE_EMAIL}`} className={textLink}>
+      {SITE_EMAIL}
     </a>
-  ) : (
-    <>the Rate Radar owner</>
   );
 }
 
