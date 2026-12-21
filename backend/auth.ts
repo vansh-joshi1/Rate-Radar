@@ -7,7 +7,7 @@ import { membershipFor, ownerEmail } from './lib/auth/members';
 import { DEFAULT_PROPERTY_ID } from './lib/properties';
 import { DEMO_COOKIE } from './lib/demo/session';
 import type { Role } from './lib/auth/roles';
-import { SHARED_LOGIN_EMAIL } from './lib/auth/session-age';
+import { AUTH_COOKIE_OPTIONS, SHARED_LOGIN_EMAIL, sessionExpired } from './lib/auth/session-age';
 import { signInEmail } from './lib/email/messages';
 import { sendEmail } from './lib/email/send';
 
@@ -59,6 +59,7 @@ export async function supabaseAuth() {
   const jar = await cookies();
   return createServerClient(env.url, env.anonKey, {
     global: { fetch: noStoreFetch },
+    cookieOptions: AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll: () => jar.getAll(),
       setAll: (list) => {
@@ -82,11 +83,16 @@ export async function supabaseAuth() {
  */
 export const auth = cache(async (): Promise<{ user: SessionUser } | null> => {
   if (!authEnv()) return null;
+  const sb = await supabaseAuth();
   const {
     data: { user },
-  } = await (await supabaseAuth()).auth.getUser();
+  } = await sb.auth.getUser();
   const email = user?.email?.toLowerCase();
   if (!user || !email) return null;
+  // The middleware enforces session age, but routes it skips (/api/watchlist,
+  // which the collector also calls) reach here without it.
+  const { data: jwt } = await sb.auth.getClaims();
+  if (jwt?.claims && sessionExpired(jwt.claims)) return null;
   // The shared front-desk password belongs to the original property only.
   if (email === SHARED_LOGIN_EMAIL) {
     return {

@@ -22,8 +22,8 @@ export const dynamic = 'force-dynamic';
  * cap keeps sign-ups from starving collection. Past the cap, or on any SerpApi
  * failure, the client falls back to manual entry.
  *
- * ponytail: one global cap, so one visitor can use a day's allowance and
- * everyone else types by hand. Add a per-IP limit if sign-up traffic is real.
+ * Plus 3 calls per IP per day. ponytail: many IPs can still use the day's
+ * global cap; Turnstile on /onboarding if that shows up.
  */
 
 const DAILY_SEARCH_CAP = 6;
@@ -48,6 +48,11 @@ export async function POST(req: NextRequest) {
 
   const today = todayIn(TZ);
   const store = getStore();
+  // A few lookups per visitor a day, so one visitor can't spend everyone's allowance.
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if ((await store.incr(`onboarding:serp-ip:${ip}:${today}`, 60 * 60 * 26)) > 3) {
+    return NextResponse.json({ error: 'cap' }, { status: 429 });
+  }
   // One unit per metered search, checked before it is spent.
   const take = async () => (await store.incr(`onboarding:serp:${today}`, 60 * 60 * 26)) <= DAILY_SEARCH_CAP;
 

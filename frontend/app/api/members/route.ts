@@ -5,6 +5,7 @@ import { getStore, type Store } from '../../../../backend/lib/store';
 import { DEFAULT_PROPERTY_ID } from '../../../../backend/lib/properties';
 import { listMembers, memberProperty, ownerEmail, saveMembers, type Member, type Role } from '../../../../backend/lib/auth/members';
 import { requireRole } from '../../../../backend/lib/auth/guard';
+import { SHARED_LOGIN_EMAIL } from '../../../../backend/lib/auth/session-age';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,7 +70,10 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as { email?: string; role?: Role };
   const email = body.email?.trim().toLowerCase() ?? '';
   const role = body.role ?? 'viewer';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: 'valid email required' }, { status: 400 });
+  // The shared front-desk identity is not a person: inviting it would revoke (delete) that account below.
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email === SHARED_LOGIN_EMAIL) {
+    return NextResponse.json({ error: 'valid email required' }, { status: 400 });
+  }
   if (!ROLES.includes(role)) return NextResponse.json({ error: 'role must be owner, manager, or viewer' }, { status: 400 });
 
   const members = await listMembers(t.store);

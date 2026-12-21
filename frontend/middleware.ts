@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { DEMO_COOKIE, isValidDemoSid } from '../backend/lib/demo/session';
-import { sessionExpired } from '../backend/lib/auth/session-age';
+import { AUTH_COOKIE_OPTIONS, sessionExpired } from '../backend/lib/auth/session-age';
 
 /**
  * Gate everything except the public marketing/auth surface behind a Supabase
@@ -24,6 +24,7 @@ export default async function middleware(req: NextRequest) {
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (url && anonKey) {
     const supabase = createServerClient(url, anonKey, {
+      cookieOptions: AUTH_COOKIE_OPTIONS,
       cookies: {
         getAll: () => req.cookies.getAll(),
         setAll: (list, headers) => {

@@ -10,6 +10,9 @@
 /** The shared-password identity. Never emailed; `.invalid` is reserved and can't receive mail. */
 export const SHARED_LOGIN_EMAIL = 'front-desk@rate-radar.invalid';
 
+/** Session cookies: only the server reads them (no browser Supabase client), so scripts can't. */
+export const AUTH_COOKIE_OPTIONS = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax' } as const;
+
 const HOUR = 3600;
 export const MAX_SESSION_SECONDS = { shared: 12 * HOUR, personal: 7 * 24 * HOUR };
 

@@ -13,6 +13,9 @@ on:
     - cron: '7 12,13,18,19 * * *'
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   collect:
     runs-on: ubuntu-latest
